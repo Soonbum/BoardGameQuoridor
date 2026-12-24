@@ -6,6 +6,7 @@ import {
 // 같은 주소(github.io)를 쓰는 다른 게임과 섞이지 않게 이름을 붙인다.
 const SETTINGS_KEY = 'quoridor:settings:v1'
 const GAME_KEY = 'quoridor:game:v1'
+const SOUND_KEY = 'quoridor:sound:v1'
 
 export interface Settings {
   playerCount: number
@@ -82,3 +83,6 @@ export const loadSettings = () => parseSettings(read(SETTINGS_KEY))
 export const saveSettings = (settings: Settings) => write(SETTINGS_KEY, settings)
 export const loadGame = () => parseGame(read(GAME_KEY))
 export const saveGame = (game: GameState) => write(GAME_KEY, game)
+/** 끈 적이 없으면 켜져 있다. */
+export const loadSound = () => read(SOUND_KEY) !== false
+export const saveSound = (on: boolean) => write(SOUND_KEY, on)

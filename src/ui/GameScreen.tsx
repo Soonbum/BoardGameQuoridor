@@ -1,6 +1,8 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react'
+import { playSound } from '../audio/player'
 import { pawnMoves, wallProblem, wallsLeft, type GameState, type Slot, type WallProblem } from '../game/engine'
 import { useGame } from '../game/useGame'
+import { loadSound, saveSound } from '../game/storage'
 import { Scene } from '../three/Scene'
 import { inkOn } from '../three/textures'
 import { RulesDialog } from './RulesDialog'
@@ -31,7 +33,8 @@ interface Props {
 }
 
 export function GameScreen({ initial, onExit, onRestart }: Props) {
-  const { game, moving, move, build, playOn } = useGame(initial)
+  const [sound, setSound] = useState(loadSound)
+  const { game, moving, move, build, playOn } = useGame(initial, sound)
   const [walling, setWalling] = useState(false)
   const [spot, setSpot] = useState<Slot | null>(null)
   // 벽 방향은 돌리기로만 바뀌고, 자리를 옮기거나 새 벽을 꺼내도 그대로다.
@@ -47,6 +50,12 @@ export function GameScreen({ initial, onExit, onRestart }: Props) {
   const problem = slot && active ? wallProblem(game, slot) : null
   const canBuild = active && slot !== null && !problem
 
+  const toggleSound = () => {
+    setSound(!sound)
+    saveSound(!sound)
+    // 켰을 때는 소리가 나는지 바로 들려준다.
+    if (!sound) playSound('step')
+  }
   const startWall = () => { if (active && left > 0) setWalling(true) }
   const cancelWall = () => {
     setWalling(false)
@@ -90,6 +99,7 @@ export function GameScreen({ initial, onExit, onRestart }: Props) {
         <Scoreboard game={game} />
         <nav>
           <button type="button" onClick={() => setResetKey((k) => k + 1)}>시점 초기화</button>
+          <button type="button" onClick={toggleSound}>{sound ? '소리 끄기' : '소리 켜기'}</button>
           <button type="button" onClick={() => rules.current?.showModal()}>규칙</button>
           <button type="button" onClick={onExit}>나가기</button>
         </nav>
