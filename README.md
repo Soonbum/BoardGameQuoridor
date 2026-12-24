@@ -2,14 +2,48 @@
 
 three.js와 React로 만든 3D 쿼리도입니다. 한 기기에서 2명, 3명, 4명이 돌아가며 둡니다.
 
-## 실행
+## 바로 플레이하기
 
-Node.js 22 이상이 필요합니다.
+**<https://soonbum.github.io/BoardGameQuoridor/>**
+
+설치 없이 PC와 휴대전화의 브라우저에서 열 수 있습니다.
+
+## PC에 설치하기
+
+1. [Node.js](https://nodejs.org) 22 이상(LTS)을 설치합니다.
+2. 코드를 받습니다. [Git](https://git-scm.com)이 있으면 터미널(Windows는 PowerShell이나 명령 프롬프트)에서 다음을 실행합니다.
+
+   ```bash
+   git clone https://github.com/Soonbum/BoardGameQuoridor.git
+   cd BoardGameQuoridor
+   ```
+
+   Git이 없으면 [ZIP 파일](https://github.com/Soonbum/BoardGameQuoridor/archive/refs/heads/main.zip)을 받아 압축을 풀고, 그 폴더에서 터미널을 엽니다.
+3. 필요한 패키지를 설치하고 빌드합니다. 이때만 인터넷이 필요합니다.
+
+   ```bash
+   npm install
+   npm run build
+   ```
+
+4. 게임을 실행합니다. 브라우저가 열리지 않으면 <http://localhost:4173/>으로 접속합니다.
+
+   ```bash
+   npm run preview -- --open
+   ```
+
+끝낼 때는 터미널에서 `Ctrl+C`를 누릅니다. 다음부터는 4번만 하면 됩니다.
+
+- `dist/index.html`을 더블클릭해서 열면 브라우저 보안 때문에 화면이 나오지 않습니다. 꼭 4번처럼 실행하세요.
+- PowerShell에서 `npm` 실행이 막히면 `npm.cmd`로 바꿔 입력하거나 명령 프롬프트를 쓰세요.
+- 새 버전으로 바꾸려면 `git pull` 뒤에 3번부터 다시 합니다.
+- 설정과 진행 중인 게임은 주소마다 따로 저장되어, 온라인 버전과 PC에 설치한 버전이 서로 이어지지 않습니다.
+
+## 개발
 
 ```bash
-npm install
 npm run dev      # 개발 서버
-npm test         # 규칙·저장 테스트
+npm test         # 규칙·저장·효과음 테스트
 npm run build    # dist/에 정적 파일 생성
 ```
 
