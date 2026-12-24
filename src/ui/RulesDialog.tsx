@@ -15,7 +15,7 @@ export function RulesDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
         </ul>
         <h2>벽 세우기</h2>
         <ul>
-          <li>&lsquo;벽 세우기&rsquo;를 누르고 판의 홈을 누르면 벽이 미리 보입니다. 끌어서 옮기고, &lsquo;돌리기&rsquo;로 방향을 바꿉니다.</li>
+          <li>&lsquo;벽 세우기&rsquo;를 누르고 판의 홈을 누르면 벽이 미리 보입니다. 끌거나 다른 홈을 눌러 옮기고, 방향은 &lsquo;돌리기&rsquo;로만 바뀝니다.</li>
           <li>&lsquo;여기에 세우기&rsquo;를 눌러야 확정됩니다. 마우스로는 미리 보이는 벽을 한 번 더 눌러도 됩니다.</li>
           <li>키보드: W 벽 세우기, R 돌리기, Enter 확정, Esc 취소</li>
         </ul>

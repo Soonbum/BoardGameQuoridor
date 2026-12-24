@@ -33,7 +33,10 @@ interface Props {
 export function GameScreen({ initial, onExit, onRestart }: Props) {
   const { game, moving, move, build, playOn } = useGame(initial)
   const [walling, setWalling] = useState(false)
-  const [slot, setSlot] = useState<Slot | null>(null)
+  const [spot, setSpot] = useState<Slot | null>(null)
+  // 벽 방향은 돌리기로만 바뀌고, 자리를 옮기거나 새 벽을 꺼내도 그대로다.
+  const [dir, setDir] = useState<Slot['dir']>('h')
+  const slot = spot && { ...spot, dir }
   const [resetKey, setResetKey] = useState(0)
   const rules = useRef<HTMLDialogElement>(null)
 
@@ -47,9 +50,9 @@ export function GameScreen({ initial, onExit, onRestart }: Props) {
   const startWall = () => { if (active && left > 0) setWalling(true) }
   const cancelWall = () => {
     setWalling(false)
-    setSlot(null)
+    setSpot(null)
   }
-  const rotate = () => setSlot((s) => s && { ...s, dir: s.dir === 'h' ? 'v' : 'h' })
+  const rotate = () => setDir((d) => (d === 'h' ? 'v' : 'h'))
   const confirm = () => {
     if (!canBuild) return
     build(slot)
@@ -73,9 +76,9 @@ export function GameScreen({ initial, onExit, onRestart }: Props) {
 
   const hint = () => {
     if (game.notice) return game.notice
-    if (left === 0) return '벽을 다 썼습니다. 노란 칸을 눌러 말을 움직이세요.'
+    if (left === 0) return '벽을 다 썼습니다. 밝은 원을 눌러 말을 움직이세요.'
     if (pawnMoves(game).length === 0) return '말이 갈 곳이 없습니다. 벽을 세우세요.'
-    return '노란 칸을 눌러 말을 움직이거나, 벽을 세우세요.'
+    return '밝은 원을 눌러 말을 움직이거나, 벽을 세우세요.'
   }
   const wallHint = !slot
     ? '벽을 세울 홈을 누르세요.'
@@ -99,8 +102,9 @@ export function GameScreen({ initial, onExit, onRestart }: Props) {
             active={active}
             walling={walling}
             slot={slot}
+            dir={dir}
             resetKey={resetKey}
-            onSlot={setSlot}
+            onSlot={setSpot}
             onMove={move}
             onBuild={confirm}
           />
