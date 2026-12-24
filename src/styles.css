@@ -1,0 +1,230 @@
+:root {
+  --night: #13271f;
+  --felt: #1b3830;
+  --slate: #28493e;
+  --line: #4b7265;
+  --paper: #f6eedc;
+  --muted: #b5cabf;
+  --red: #c4472c;
+  --gold: #ffc93c;
+  --title: 'Gowun Batang', 'Apple SD Gothic Neo', serif;
+  color-scheme: dark;
+  font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  color: var(--paper);
+  background: var(--night);
+  word-break: keep-all;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, p, ol, ul { margin: 0; }
+ol { padding: 0; list-style: none; }
+h1, h2 { font-family: var(--title); font-weight: 700; }
+
+button, input, select { font: inherit; color: inherit; }
+button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--slate);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover:not(:disabled) { border-color: var(--paper); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+button.primary:hover:not(:disabled) { background: #ad3c24; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.coin {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+/* 설정 화면 */
+.setup {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(24px, 6vw, 56px) max(16px, env(safe-area-inset-left)) 0;
+}
+.setup h1 { font-size: clamp(44px, 11vw, 76px); line-height: 1.1; }
+.setup header p, .hint { margin-top: 8px; color: var(--muted); line-height: 1.5; }
+.setup section { margin-top: 32px; }
+.setup h2, .count legend { font: 700 22px var(--title); }
+
+.resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--slate);
+}
+.resume button { background: var(--paper); color: var(--night); font-weight: 700; }
+
+.count { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; }
+.count legend { margin-bottom: 12px; padding: 0; }
+.count label { position: relative; flex: 1; max-width: 160px; cursor: pointer; }
+.count input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.count span {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.count input:checked + span { background: var(--paper); border-color: var(--paper); color: var(--night); }
+.count input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.players { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 24px 32px; margin-top: 16px; }
+.players li { display: grid; grid-template-columns: 44px minmax(0, 1fr) 132px; align-items: center; gap: 8px; }
+.players li > small { grid-column: 2 / -1; color: var(--gold); }
+.swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.4);
+}
+.swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.swatch:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.players input[type='text'], .players select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--felt);
+  font-size: 16px;
+}
+.walls { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; }
+.walls span { margin-right: auto; color: var(--muted); }
+.walls button { width: 44px; padding: 0; font-size: 20px; }
+.walls output { width: 48px; text-align: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.start {
+  position: sticky;
+  bottom: 0;
+  margin-top: 32px;
+  padding: 12px 0 max(16px, env(safe-area-inset-bottom));
+  background: var(--night);
+}
+.start button { width: 100%; min-height: 56px; font-size: 18px; }
+
+/* 게임 화면 */
+.game { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+}
+.top nav { display: flex; gap: 6px; margin-left: auto; flex: none; }
+.top nav button { min-height: 40px; padding: 0 12px; font-size: 14px; }
+
+.score { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.score li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 10px 4px 4px;
+  border-radius: 16px;
+  font-size: 14px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.score li[aria-current] { background: var(--paper); color: var(--night); box-shadow: none; }
+.score .name { max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score .count { display: block; flex: none; font-variant-numeric: tabular-nums; }
+.score .count b { font-size: 16px; }
+.score .rank { flex: none; font-weight: 700; }
+
+.stage { position: relative; min-height: 0; overflow: hidden; }
+.stage canvas { display: block; touch-action: none; }
+.no-webgl { max-width: 36em; margin: 0 auto; padding: 24px; line-height: 1.6; }
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 20px;
+  min-height: 88px;
+  padding: 10px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.turn { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.turn strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; }
+.notice { color: var(--muted); font-size: 15px; line-height: 1.4; }
+.notice[data-problem] { color: #ffab9b; }
+.actions { display: flex; gap: 8px; }
+.actions button { min-height: 56px; }
+.actions .primary { min-width: 180px; font-size: 17px; }
+
+.result { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.result h2 { font-size: 26px; }
+.result ol { display: flex; flex-wrap: wrap; gap: 2px 14px; counter-reset: rank; font-size: 14px; }
+.result li::before { counter-increment: rank; content: counter(rank) '등 '; color: var(--gold); }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--night);
+}
+dialog::backdrop { background: rgb(8 20 15 / 0.65); }
+dialog form { padding: 24px; }
+dialog h2 { font-size: 22px; }
+dialog ul { margin: 10px 0 22px; padding-left: 20px; line-height: 1.6; }
+dialog button { width: 100%; }
+
+@media (max-width: 720px) {
+  .top { flex-direction: column; align-items: stretch; }
+  .top nav button { flex: 1; }
+  .top nav { margin-left: 0; }
+  .score { display: grid; grid-template-columns: 1fr 1fr; }
+  .score .count, .score .rank { margin-left: auto; }
+  .score .name { max-width: none; }
+  /* 단계마다 높이가 달라지면 3D 화면 크기가 바뀌어 판이 튄다. */
+  .panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: 26px 38px 56px; gap: 6px; align-content: start; }
+  .panel:has(.result) { grid-template-rows: auto; min-height: 152px; align-content: center; }
+  .notice { font-size: 14px; line-height: 19px; align-self: center; }
+  .actions .primary { flex: 1; min-width: 0; }
+  .buttons { flex: 1 1 100%; }
+  .buttons button { flex: 1; padding: 0 8px; }
+}
+
+/* 휴대전화를 눕힌 화면 */
+@media (max-height: 480px) and (min-width: 560px) {
+  .top { flex-direction: row; align-items: center; padding-block: 4px; }
+  .top nav { margin-left: auto; }
+  .top nav button { flex: none; min-height: 36px; }
+  .score { display: flex; flex-wrap: nowrap; }
+  .panel, .panel:has(.result) {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-rows: none;
+    min-height: 60px;
+    padding-block: 4px;
+  }
+  .actions button { min-height: 48px; }
+  .buttons { flex: none; }
+}
