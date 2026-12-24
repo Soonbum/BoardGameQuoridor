@@ -25,6 +25,7 @@ npm run build    # dist/에 정적 파일 생성
 - 플레이어별 이름, 말 색, 말 모양(기본 말·탑·미니캐릭터·큐브펫)
 - 벽은 미리 놓아 보고 끌어서 옮기거나 돌린 뒤 확정합니다.
 - 시점 회전·줌·이동 (마우스, 터치)
+- 말이 움직일 때와 벽을 세울 때 효과음 (끄기 가능, 음원 파일 없이 `src/audio/synth.ts`에서 합성)
 - 설정과 진행 중인 게임을 local storage에 자동 저장
 - 세로·가로 화면에 맞춰 벽 보관대 배치 변경
 
@@ -47,6 +48,7 @@ npm run build    # dist/에 정적 파일 생성
 | `src/game/engine.ts` | 게임 규칙 (화면과 무관한 순수 함수) |
 | `src/game/storage.ts` | local storage 저장과 검증 |
 | `src/game/useGame.ts` | 규칙과 화면 연결 |
+| `src/audio/` | 효과음 합성과 재생 |
 | `src/three/` | 3D 화면 |
 | `src/three/pieceDesigns.tsx` | 말 디자인 목록 |
 | `src/ui/` | 설정, 점수판, 조작 화면 |

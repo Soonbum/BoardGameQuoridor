@@ -199,7 +199,7 @@ dialog button { width: 100%; }
 
 @media (max-width: 720px) {
   .top { flex-direction: column; align-items: stretch; }
-  .top nav button { flex: 1; }
+  .top nav button { flex: 1 1 auto; padding: 0 6px; }
   .top nav { margin-left: 0; }
   .score { display: grid; grid-template-columns: 1fr 1fr; }
   .score .count, .score .rank { margin-left: auto; }
