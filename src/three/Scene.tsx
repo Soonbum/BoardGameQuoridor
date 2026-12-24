@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { BoxGeometry, Color, Matrix4, MeshBasicMaterial, MeshLambertMaterial, type InstancedMesh, type Mesh } from 'three'
+import { BoxGeometry, Color, Matrix4, MeshBasicMaterial, MeshLambertMaterial, SRGBColorSpace, type Group, type InstancedMesh } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { isGoal, pawnMoves, seats, SIZE, wallProblem, type Cell, type GameState, type Slot } from '../game/engine'
@@ -11,7 +11,6 @@ import { Moving } from './Moving'
 import { getDesign } from './pieceDesigns'
 import { nameTexture } from './textures'
 
-const GOLD = '#ffc93c'
 /** 이보다 많이 끌면 누른 것이 아니라 시점을 돌린 것으로 본다. */
 const TAP_SLOP = 8
 /** 말을 칸보다 조금 작게 해 둘레의 홈과 벽이 보이게 한다. */
@@ -86,7 +85,7 @@ function RackView({ rack, name, color, active }: { rack: Rack; name: string; col
       </mesh>
       <mesh position={[0, 0, RACK_DEPTH / 2 - 0.05]}>
         <boxGeometry args={[BOARD_HALF * 2, 0.1, 0.1]} />
-        <meshBasicMaterial color={active ? GOLD : color} />
+        <meshBasicMaterial color={color} />
       </mesh>
       {/* 맞은편 이름표는 화면에서 거꾸로 보이지 않게 돌린다. */}
       <mesh position={[3.35, 0.01, -0.04]} rotation={[-Math.PI / 2, 0, rack.side === 'top' ? Math.PI : 0]}>
@@ -129,25 +128,43 @@ function GoalLine({ game }: { game: GameState }) {
 }
 
 // 차례마다 새로 만들면 셰이더를 다시 컴파일하느라 움직임이 멈칫한다.
-const MOVE_MATERIAL = new MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.95 })
+const moveMaterials = new Map<string, MeshBasicMaterial>()
+/** 이동점은 플레이어 색을 밝게 한 색이라 누구 차례인지 바로 보인다. */
+function moveMaterial(color: string) {
+  let material = moveMaterials.get(color)
+  if (!material) {
+    // 색상은 그대로 두고 밝기만 올려야 노랑이 살구색으로 바뀌지 않는다.
+    const { h, s, l } = new Color(color).getHSL({ h: 0, s: 0, l: 0 }, SRGBColorSpace)
+    const light = new Color().setHSL(h, s, l + (1 - l) * 0.32, SRGBColorSpace)
+    material = new MeshBasicMaterial({ color: light, toneMapped: false })
+    moveMaterials.set(color, material)
+  }
+  return material
+}
+const MOVE_EDGE_MATERIAL = new MeshBasicMaterial({ color: '#ffffff', toneMapped: false })
 const HIDDEN = new MeshBasicMaterial({ visible: false })
 const GHOST_MATERIAL = new MeshBasicMaterial({ color: '#fff0a0', transparent: true, opacity: 0.88 })
 const GHOST_BAD_MATERIAL = new MeshBasicMaterial({ color: '#ff4a3d', transparent: true, opacity: 0.8 })
 
-function MoveMarker({ cell, onPick }: { cell: Cell; onPick: () => void }) {
-  const ring = useRef<Mesh>(null)
+function MoveMarker({ cell, color, onPick }: { cell: Cell; color: string; onPick: () => void }) {
+  const disc = useRef<Group>(null)
   const invalidate = useThree((s) => s.invalidate)
   useFrame(({ clock }) => {
-    if (!ring.current) return
-    ring.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 5) * 0.08)
+    if (!disc.current) return
+    disc.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 5) * 0.08)
     invalidate()
   })
   const { x, z } = cellPoint(cell)
   return (
     <group position={[x, 0, z]}>
-      <mesh ref={ring} position-y={0.02} rotation-x={-Math.PI / 2} material={MOVE_MATERIAL}>
-        <circleGeometry args={[0.26, 32]} />
-      </mesh>
+      <group ref={disc} position-y={0.02} rotation-x={-Math.PI / 2}>
+        <mesh material={moveMaterial(color)}>
+          <circleGeometry args={[0.26, 32]} />
+        </mesh>
+        <mesh material={MOVE_EDGE_MATERIAL}>
+          <ringGeometry args={[0.26, 0.3, 32]} />
+        </mesh>
+      </group>
       {/* 손가락으로도 누르기 쉽게 칸 전체를 판정 범위로 쓴다. */}
       <mesh
         position-y={0.02}
@@ -168,13 +185,15 @@ function MoveMarker({ cell, onPick }: { cell: Cell; onPick: () => void }) {
 interface WallPlannerProps {
   game: GameState
   slot: Slot | null
+  dir: Slot['dir']
   onSlot: (slot: Slot) => void
   onBuild: () => void
 }
 
 /** 판을 누르면 가까운 홈에 벽을 미리 놓아 보고, 그 벽을 끌어 옮길 수 있다. */
-function WallPlanner({ game, slot, onSlot, onBuild }: WallPlannerProps) {
-  const [hover, setHover] = useState<Slot | null>(null)
+function WallPlanner({ game, slot, dir, onSlot, onBuild }: WallPlannerProps) {
+  const [pointed, setPointed] = useState<Slot | null>(null)
+  const hover = pointed && { ...pointed, dir }
   const controls = useThree((s) => s.controls) as OrbitControls | null
   const drag = useRef<{ dx: number; dz: number } | null>(null)
 
@@ -198,18 +217,18 @@ function WallPlanner({ game, slot, onSlot, onBuild }: WallPlannerProps) {
 
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     if (drag.current && slot) {
-      const next = slotAt(e.point.x + drag.current.dx, e.point.z + drag.current.dz, slot.dir)
+      const next = slotAt(e.point.x + drag.current.dx, e.point.z + drag.current.dz, dir)
       if (!same(slot, next)) onSlot(next)
     } else if (!slot && e.pointerType === 'mouse' && e.buttons === 0) {
-      const next = slotAt(e.point.x, e.point.z)
-      if (!same(hover, next)) setHover(next)
+      const next = slotAt(e.point.x, e.point.z, dir)
+      if (!same(hover, next)) setPointed(next)
     }
   }
   const onTap = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > TAP_SLOP) return
     if (Math.max(Math.abs(e.point.x), Math.abs(e.point.z)) > BOARD_HALF) return
-    setHover(null)
-    onSlot(slotAt(e.point.x, e.point.z))
+    setPointed(null)
+    onSlot(slotAt(e.point.x, e.point.z, dir))
   }
 
   return (
@@ -255,13 +274,15 @@ export interface SceneProps {
   active: boolean
   walling: boolean
   slot: Slot | null
+  /** 새로 놓아 볼 벽의 방향 */
+  dir: Slot['dir']
   resetKey: number
   onSlot: (slot: Slot) => void
   onMove: (to: Cell) => void
   onBuild: () => void
 }
 
-function World({ game, active, walling, slot, resetKey, onSlot, onMove, onBuild }: SceneProps) {
+function World({ game, active, walling, slot, dir, resetKey, onSlot, onMove, onBuild }: SceneProps) {
   const count = game.players.length
   const portrait = useThree((s) => s.size.width < s.size.height)
   const layout = useMemo(() => sceneLayout(count, portrait), [count, portrait])
@@ -310,9 +331,9 @@ function World({ game, active, walling, slot, resetKey, onSlot, onMove, onBuild 
       <Pawns game={game} racks={layout.racks} />
       {game.phase === 'play' && <GoalLine game={game} />}
       {active && !walling && pawnMoves(game).map((cell) => (
-        <MoveMarker key={`${cell.row}-${cell.col}`} cell={cell} onPick={() => onMove(cell)} />
+        <MoveMarker key={`${cell.row}-${cell.col}`} cell={cell} color={game.players[game.turn].color} onPick={() => onMove(cell)} />
       ))}
-      {active && walling && <WallPlanner game={game} slot={slot} onSlot={onSlot} onBuild={onBuild} />}
+      {active && walling && <WallPlanner game={game} slot={slot} dir={dir} onSlot={onSlot} onBuild={onBuild} />}
     </>
   )
 }

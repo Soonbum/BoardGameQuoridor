@@ -32,13 +32,8 @@ export const slotPose = ({ row, col, dir }: Slot): Pose => ({
 
 const nearest = (v: number) => Math.min(7, Math.max(0, Math.round(v + 3.5)))
 
-/** 판 위 한 점에서 가장 가까운 벽 자리. 방향을 주지 않으면 가까운 홈을 따른다. */
-export function slotAt(x: number, z: number, dir?: Slot['dir']): Slot {
-  const row = nearest(z)
-  const col = nearest(x)
-  const alongX = Math.abs(x - (col - 3.5)) > Math.abs(z - (row - 3.5))
-  return { row, col, dir: dir ?? (alongX ? 'h' : 'v') }
-}
+/** 판 위 한 점에서 가장 가까운 벽 자리. 방향은 플레이어가 돌리기로만 바꾼다. */
+export const slotAt = (x: number, z: number, dir: Slot['dir']): Slot => ({ row: nearest(z), col: nearest(x), dir })
 
 /** 보관대에 세워 둔 index번째 벽의 자리 */
 export function rackPose({ x, z, turn }: Rack, index: number): Pose {
