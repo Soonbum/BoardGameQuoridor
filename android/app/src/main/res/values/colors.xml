@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- index.html의 theme-color와 같은 색 -->
+    <color name="background">#13271f</color>
+    <color name="icon_background">#1b3830</color>
+</resources>
