@@ -22,6 +22,10 @@ adb('shell','settings','put','secure','immersive_mode_confirmations','confirmed'
 adb('shell','settings','put','global','hide_error_dialogs','1')
 launch=lambda: adb('shell','am','start','-W','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','-n',f'{pkg}/.MainActivity')
 print(launch().stdout); time.sleep(15); shot('1-setup')
+for _ in range(3):
+    if not tap('Wait'): break
+    time.sleep(6)
+shot('1b')
 f=[n for n in nodes() if n.get('text')=='플레이어 1']
 if f:
     x1,y1,x2,y2=map(int,re.findall(r'\d+',f[-1].get('bounds'))); print('tap color',x1-80,(y1+y2)//2); adb('shell','input','tap',str(x1-80),str((y1+y2)//2))
